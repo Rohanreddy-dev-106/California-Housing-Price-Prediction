@@ -23,6 +23,19 @@ import config
 
 
 # ---------------------------------------------------------------------------
+# Training data analytics
+# ---------------------------------------------------------------------------
+
+@st.cache_data
+def load_training_data():
+    """Load the CSV used for the housing model analytics page."""
+    data_path = config.PROJECT_DIR / "Data" / "housing.csv"
+    if not data_path.is_file():
+        return None
+    return pd.read_csv(data_path)
+
+
+# ---------------------------------------------------------------------------
 # Model discovery and loading
 # ---------------------------------------------------------------------------
 

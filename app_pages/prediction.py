@@ -15,15 +15,17 @@ def _add_engineered_features(values):
     households = values.get("households")
     median_income = values.get("median_income")
 
-    if households not in (None, 0):
+    if values.get("rooms_per_household") is None and households not in (None, 0):
         values["rooms_per_household"] = total_rooms / households
+    if values.get("population_per_household") is None and households not in (None, 0):
         values["population_per_household"] = population / households
-    if population not in (None, 0):
+    if values.get("rooms_per_person") is None and population not in (None, 0):
         values["rooms_per_person"] = total_rooms / population
-    if total_rooms not in (None, 0):
+    if values.get("bedrooms_per_room") is None and total_rooms not in (None, 0):
         values["bedrooms_per_room"] = total_bedrooms / total_rooms
+    if values.get("population_per_room") is None and total_rooms not in (None, 0):
         values["population_per_room"] = population / total_rooms
-    if median_income is not None:
+    if values.get("income_squared") is None and median_income is not None:
         values["income_squared"] = median_income ** 2
 
     return values
@@ -32,14 +34,22 @@ def _add_engineered_features(values):
 def _feature_groups(features):
     """Group the model input features into logical UI groups."""
     groups = []
+    derived_features = {
+        feature
+        for group_name, group_features in config.FEATURE_GROUPS
+        if group_name == "Derived features (calculated from the housing inputs)"
+        for feature in group_features
+    }
     for group_name, group_features in config.FEATURE_GROUPS:
+        if group_name == "Derived features (calculated from the housing inputs)":
+            continue
         subset = [f for f in features if f in group_features]
         if subset:
             groups.append((group_name, subset))
     seen = set()
     for _, group_features in groups:
         seen.update(group_features)
-    rest = [f for f in features if f not in seen]
+    rest = [f for f in features if f not in seen and f not in derived_features]
     if rest:
         groups.append(("Other input features", rest))
     return groups
@@ -51,6 +61,11 @@ def _render_input_form(features, ocean_options):
     with st.form("prediction_form"):
         for group_name, group_features in _feature_groups(features):
             st.caption(group_name)
+            if group_name == "Derived features (calculated from the housing inputs)":
+                st.caption(
+                    "Optional: leave these empty and they will be calculated from "
+                    "the housing inputs above."
+                )
             # Keep controls readable on narrower screens instead of putting
             # every field in one very wide row.
             columns = st.columns(min(len(group_features), 3))

@@ -72,17 +72,17 @@ if FAILED_MODELS:
 
 # Dispatch to the selected page.
 if page == "SYSTEM DASHBOARD":
-    from pages.dashboard import render_dashboard
+    from app_pages.dashboard import render_dashboard
     render_dashboard()
 elif page == "PREDICTION TERMINAL":
-    from pages.prediction import render_prediction_page
+    from app_pages.prediction import render_prediction_page
     render_prediction_page()
 elif page == "MODEL COMPARISON":
-    from pages.performance import render_performance_page
+    from app_pages.performance import render_performance_page
     render_performance_page()
 elif page == "DATA ANALYTICS":
-    from pages.correlation import render_correlation_page
+    from app_pages.correlation import render_correlation_page
     render_correlation_page()
 elif page == "PROJECT INFORMATION":
-    from pages.about import render_about_page
+    from app_pages.about import render_about_page
     render_about_page()
