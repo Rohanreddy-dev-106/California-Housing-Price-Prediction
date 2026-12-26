@@ -5,6 +5,7 @@ import streamlit as st
 
 def render_about_page():
     st.title("About Project")
+    st.caption("A portfolio-ready overview of the California Housing regression workflow.")
     st.markdown(
         "A Streamlit application for the California House Price Prediction "
         "project. It loads the trained model files from the `Models/` "

@@ -8,11 +8,13 @@ directories and loaded lazily (cached with `st.cache_resource`).
 import streamlit as st
 
 import ml_engine
+from ui import inject_styles
 
 st.set_page_config(
     page_title="California House Price Prediction",
     layout="wide",
 )
+inject_styles()
 
 PAGES = [
     "Dashboard",
@@ -29,14 +31,26 @@ SELECTABLE_NAMES = [entry["name"] for entry in AVAILABLE_MODELS]
 FAILED_MODELS = [entry for entry in ALL_MODELS if entry["model"] is None]
 
 # Sidebar navigation.
-st.sidebar.title("California House Price Prediction")
-st.sidebar.caption("Multi-model California Housing price prediction")
+with st.sidebar:
+    st.title("California Housing")
+    st.caption("House price prediction")
 
-page = st.sidebar.selectbox("Navigation", PAGES)
+    st.divider()
+    page = st.selectbox(
+        "Navigation",
+        PAGES,
+    )
+
+    st.divider()
+    st.subheader("Model")
 
 # Model selection (stored in session state under "selected_model").
 if SELECTABLE_NAMES:
-    st.sidebar.selectbox("Model", SELECTABLE_NAMES, key="selected_model")
+    st.sidebar.selectbox(
+        "Choose a trained model",
+        SELECTABLE_NAMES,
+        key="selected_model",
+    )
 else:
     st.sidebar.info("No trained model files found.")
 

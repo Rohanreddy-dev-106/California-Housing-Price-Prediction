@@ -2,9 +2,12 @@
 
 import matplotlib.pyplot as plt
 import pandas as pd
+import plotly.graph_objects as go
 import streamlit as st
 
 import config
+import ml_engine
+from ui import metric_card
 
 
 def render_metrics_table():
@@ -65,7 +68,7 @@ def render_metric_chart(metric_key, higher_is_better):
 
 def render_performance_page():
     st.title("Model Performance")
-    st.markdown(
+    st.caption(
         "The table below lists the manually maintained MAE and R² scores "
         "for each model. Metrics are entered by hand (see `MODEL_METRICS` "
         "in `config.py`) and are never recalculated from predictions. "
@@ -73,6 +76,16 @@ def render_performance_page():
         "a saved `.pkl` file are listed here with **Not available** "
         "metrics; add the file to the project to enable predictions."
     )
+
+    available = [entry for entry in ml_engine.get_available_models() if entry["model"] is not None]
+    if available:
+        selected = st.selectbox("Compare loaded model", [entry["name"] for entry in available])
+        metrics = config.get_metrics_for(selected)
+        first, second = st.columns(2)
+        with first:
+            metric_card("R² score", config.format_metric(metrics["r2"], "r2"), "Selected model")
+        with second:
+            metric_card("MAE", config.format_metric(metrics["mae"], "mae"), "Selected model")
 
     table = render_metrics_table()
     st.dataframe(table, use_container_width=True, hide_index=True)
@@ -88,7 +101,25 @@ def render_performance_page():
         "explained by the model. Higher is better."
     )
 
-    st.markdown("### MAE comparison")
-    render_metric_chart("mae", higher_is_better=False)
-    st.markdown("### R² comparison")
-    render_metric_chart("r2", higher_is_better=True)
+    chart_rows = [
+        (name, metrics["mae"], metrics["r2"])
+        for name, metrics in config.MODEL_METRICS.items()
+        if metrics["mae"] is not None or metrics["r2"] is not None
+    ]
+    if chart_rows:
+        st.markdown("### Loaded metric comparison")
+        names = [row[0] for row in chart_rows]
+        fig = go.Figure()
+        r2_values = [row[2] * 100 if row[2] is not None else None for row in chart_rows]
+        fig.add_trace(go.Bar(name="R² score (%)", x=names, y=r2_values, marker_color="#4da3ff"))
+        fig.update_layout(
+            template="plotly_dark",
+            paper_bgcolor="rgba(0,0,0,0)",
+            plot_bgcolor="rgba(16,28,45,.7)",
+            yaxis_title="Score (%)",
+            margin=dict(l=20, r=20, t=20, b=70),
+            height=360,
+        )
+        st.plotly_chart(fig, use_container_width=True)
+    else:
+        st.info("No manually maintained metrics are available for charting yet.")

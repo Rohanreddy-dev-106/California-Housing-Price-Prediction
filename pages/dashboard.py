@@ -4,14 +4,16 @@ import streamlit as st
 
 import config
 import ml_engine
+from ui import info_card, metric_card
 
 
 def render_dashboard():
-    st.title("California House Price Prediction")
     st.markdown(
-        "The **California House Price Prediction** project applies several "
-        "trained regression models to the California Housing dataset in "
-        "order to predict `median_house_value` from housing features."
+        '<div class="hero"><div class="hero-kicker">Machine learning product dashboard</div>'
+        '<h1>California Housing Price Prediction</h1>'
+        '<p>Estimate California home values with a fitted scikit-learn pipeline, '
+        'reusable preprocessing, and transparent model performance metrics.</p></div>',
+        unsafe_allow_html=True,
     )
 
     # Metric cards: selected model, number of available models,
@@ -20,25 +22,24 @@ def render_dashboard():
     available = [entry for entry in ml_engine.get_available_models() if entry["model"] is not None]
     total_available = len(available)
 
-    cols = st.columns(4)
+    feature_count = len(ml_engine.get_model_input_features(available[0]["model"])) if available else 0
+    cols = st.columns(5, gap="medium")
     with cols[0]:
-        st.metric("Selected model", selected if selected else "None")
+        metric_card("Selected model", selected if selected else "None", "Active pipeline")
     with cols[1]:
-        st.metric("Available models", str(total_available))
-    metrics = config.get_metrics_for(selected) if selected else {"mae": None, "r2": None}
+        metric_card("Available models", str(total_available), "Loaded successfully")
     with cols[2]:
-        st.metric("MAE", config.format_metric(metrics["mae"], "mae"))
+        metric_card("Input features", str(feature_count), "Expected by the pipeline")
+    metrics = config.get_metrics_for(selected) if selected else {"mae": None, "r2": None}
     with cols[3]:
-        st.metric("R² score", config.format_metric(metrics["r2"], "r2"))
+        metric_card("MAE", config.format_metric(metrics["mae"], "mae"), "Lower is better")
+    with cols[4]:
+        metric_card("R² score", config.format_metric(metrics["r2"], "r2"), "Higher is better")
 
-    st.markdown("### About the prediction system")
-    st.markdown(
-        "The prediction system loads the trained model selected in the "
-        "sidebar, builds a DataFrame with the exact input features the "
-        "model expects (including the feature engineering columns), and "
-        "passes it through the model's own fitted preprocessing — "
-        "imputation, scaling and one-hot encoding are reused from the "
-        "saved pipeline. The resulting house price is an estimate, "
-        "not an actual valuation."
-    )
+    st.markdown('<div class="section-label">Project overview</div>', unsafe_allow_html=True)
+    left, right = st.columns(2, gap="medium")
+    with left:
+        info_card("Dataset overview", "The California Housing dataset uses location, household, population, room, and income signals to estimate median house value.")
+    with right:
+        info_card("Prediction workflow", "Inputs are assembled in the exact feature order expected by the selected fitted pipeline. Imputation, scaling, encoding, and feature engineering remain inside the existing project logic.")
 

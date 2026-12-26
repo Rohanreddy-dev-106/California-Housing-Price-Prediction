@@ -7,6 +7,7 @@ import ml_engine
 
 def render_correlation_page():
     st.title("Correlation Analysis")
+    st.caption("Explore how the engineered California Housing features relate to one another and to median house value.")
 
     heatmap_path = ml_engine.find_heatmap_image()
     if heatmap_path is not None:
