@@ -4,7 +4,7 @@ import streamlit as st
 
 import config
 import ml_engine
-from ui import metric_card
+from ui import metric_card, system_header
 
 
 def _add_engineered_features(values):
@@ -120,13 +120,15 @@ def _render_input_form(features, ocean_options):
                             spec["label"],
                             **kwargs,
                         )
-        submitted = st.form_submit_button("Predict house price")
+        submitted = st.form_submit_button("[ EXECUTE PRICE PREDICTION ]", type="primary")
     return values, submitted
 
 
 def render_prediction_page():
-    st.title("House Price Prediction")
-    st.caption("Enter the property characteristics below. The saved pipeline will transform the inputs and return an estimated median house value.")
+    system_header("Prediction Terminal", len(ml_engine.get_available_models()))
+    st.title("PREDICTION TERMINAL")
+    st.caption("[ PREDICTION ENGINE — READY ]")
+    st.markdown('<div class="section-label">// INPUT PARAMETERS</div>', unsafe_allow_html=True)
     entry = ml_engine.get_selected_model_entry()
     if entry is None or entry["model"] is None:
         st.warning("No model selected. Choose a model in the sidebar.")
@@ -174,7 +176,7 @@ def render_prediction_page():
 
     metrics = config.get_metrics_for(model_name)
 
-    st.subheader("Prediction Result")
+    st.markdown('<div class="section-label">// PREDICTION GENERATED</div>', unsafe_allow_html=True)
     price_col, info_col = st.columns([2, 1])
     with price_col:
         st.markdown(

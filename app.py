@@ -11,17 +11,17 @@ import ml_engine
 from ui import inject_styles
 
 st.set_page_config(
-    page_title="California House Price Prediction",
+    page_title="California House Prediction",
     layout="wide",
 )
 inject_styles()
 
 PAGES = [
-    "Dashboard",
-    "House Price Prediction",
-    "Model Performance",
-    "Correlation Analysis",
-    "About Project",
+    "SYSTEM DASHBOARD",
+    "PREDICTION TERMINAL",
+    "MODEL COMPARISON",
+    "DATA ANALYTICS",
+    "PROJECT INFORMATION",
 ]
 
 # Discover the model files once per run.
@@ -32,17 +32,23 @@ FAILED_MODELS = [entry for entry in ALL_MODELS if entry["model"] is None]
 
 # Sidebar navigation.
 with st.sidebar:
-    st.title("California Housing")
-    st.caption("House price prediction")
+    st.title("California House Prediction")
+    st.caption("Housing Intelligence System")
+    st.caption("SYSTEM VERSION 1.0")
 
     st.divider()
+    pending_page = st.session_state.pop("navigation_target", None)
+    if pending_page in PAGES:
+        st.session_state["navigation_page"] = pending_page
     page = st.selectbox(
         "Navigation",
         PAGES,
+        key="navigation_page",
+        label_visibility="collapsed",
     )
 
     st.divider()
-    st.subheader("Model")
+    st.subheader("Active model")
 
 # Model selection (stored in session state under "selected_model").
 if SELECTABLE_NAMES:
@@ -65,18 +71,18 @@ if FAILED_MODELS:
             st.caption(f"{entry['name']}: {entry['error']}")
 
 # Dispatch to the selected page.
-if page == "Dashboard":
+if page == "SYSTEM DASHBOARD":
     from pages.dashboard import render_dashboard
     render_dashboard()
-elif page == "House Price Prediction":
+elif page == "PREDICTION TERMINAL":
     from pages.prediction import render_prediction_page
     render_prediction_page()
-elif page == "Model Performance":
+elif page == "MODEL COMPARISON":
     from pages.performance import render_performance_page
     render_performance_page()
-elif page == "Correlation Analysis":
+elif page == "DATA ANALYTICS":
     from pages.correlation import render_correlation_page
     render_correlation_page()
-elif page == "About Project":
+elif page == "PROJECT INFORMATION":
     from pages.about import render_about_page
     render_about_page()

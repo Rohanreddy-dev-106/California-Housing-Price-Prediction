@@ -4,17 +4,21 @@ import streamlit as st
 
 import config
 import ml_engine
-from ui import info_card, metric_card
+from ui import info_card, metric_card, system_header
 
 
 def render_dashboard():
+    system_header("System Dashboard", len(ml_engine.get_available_models()))
     st.markdown(
-        '<div class="hero"><div class="hero-kicker">Machine learning product dashboard</div>'
-        '<h1>California Housing Price Prediction</h1>'
+        '<div class="hero"><div class="hero-kicker">[ SYSTEM INITIALIZED ] // CALIFORNIA HOUSE PREDICTION</div>'
+        '<h1>CALIFORNIA HOUSE<br>PREDICTION</h1>'
         '<p>Estimate California home values with a fitted scikit-learn pipeline, '
         'reusable preprocessing, and transparent model performance metrics.</p></div>',
         unsafe_allow_html=True,
     )
+    if st.button("[ LAUNCH PREDICTION TERMINAL ]", type="primary"):
+        st.session_state["navigation_target"] = "PREDICTION TERMINAL"
+        st.rerun()
 
     # Metric cards: selected model, number of available models,
     # and the selected model's manually maintained MAE and R².
@@ -36,10 +40,12 @@ def render_dashboard():
     with cols[4]:
         metric_card("R² score", config.format_metric(metrics["r2"], "r2"), "Higher is better")
 
-    st.markdown('<div class="section-label">Project overview</div>', unsafe_allow_html=True)
+    st.markdown('<div class="section-label">// PROJECT OVERVIEW</div>', unsafe_allow_html=True)
     left, right = st.columns(2, gap="medium")
     with left:
         info_card("Dataset overview", "The California Housing dataset uses location, household, population, room, and income signals to estimate median house value.")
     with right:
         info_card("Prediction workflow", "Inputs are assembled in the exact feature order expected by the selected fitted pipeline. Imputation, scaling, encoding, and feature engineering remain inside the existing project logic.")
+    st.markdown('<div class="section-label">// SYSTEM ACTIVITY</div>', unsafe_allow_html=True)
+    st.code("[ SYSTEM ] CALIFORNIA HOUSING PREDICTION INITIALIZED\n[ STATUS ] MODEL FILES AVAILABLE\n[ STATUS ] PREDICTION ENGINE READY\n[ STATUS ] ANALYTICS MODULE READY", language="text")
 
