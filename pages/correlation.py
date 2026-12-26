@@ -15,14 +15,14 @@ def render_correlation_page():
         st.image(
             heatmap_path,
             caption="Correlation heatmap of the California Housing features",
-            use_container_width=True,
+            width="stretch",
         )
 
     # Display any other images found in the project (e.g. a map).
     for path in ml_engine.find_image_files():
         if path == heatmap_path:
             continue
-        st.image(path, caption=path.name, use_container_width=True)
+        st.image(path, caption=path.name, width="stretch")
 
     st.markdown("### What is correlation?")
     st.markdown(

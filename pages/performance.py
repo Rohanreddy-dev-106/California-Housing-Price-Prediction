@@ -88,7 +88,7 @@ def render_performance_page():
             metric_card("MAE", config.format_metric(metrics["mae"], "mae"), "Selected model")
 
     table = render_metrics_table()
-    st.dataframe(table, use_container_width=True, hide_index=True)
+    st.dataframe(table, width="stretch", hide_index=True)
 
     st.markdown("### Mean Absolute Error (MAE)")
     st.markdown(
@@ -120,6 +120,6 @@ def render_performance_page():
             margin=dict(l=20, r=20, t=20, b=70),
             height=360,
         )
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
     else:
         st.info("No manually maintained metrics are available for charting yet.")
