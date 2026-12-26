@@ -23,14 +23,27 @@ def inject_styles():
             background: #0b1728;
             border-right: 1px solid var(--line);
         }
+        [data-testid="stMainBlockContainer"] {
+            max-width: 1440px;
+            padding: 2.25rem 3.25rem 3.5rem;
+        }
+        [data-testid="stSidebarContent"] {
+            padding: 1.5rem 1.15rem 2rem;
+        }
         [data-testid="stSidebar"] .stMarkdown h1 { letter-spacing: -0.04em; }
         h1, h2, h3 { letter-spacing: -0.035em; }
+        h1 { margin: 0 0 .65rem; }
+        h2 { margin: 1.5rem 0 .65rem; }
+        h3 { margin: 1.15rem 0 .5rem; }
+        [data-testid="stVerticalBlock"] > [data-testid="stMarkdownContainer"] > p {
+            line-height: 1.6;
+        }
         .hero {
             background: linear-gradient(135deg, #132b48 0%, #0e1b2e 58%, #101a2b 100%);
             border: 1px solid rgba(77, 163, 255, 0.24);
             border-radius: 20px;
             padding: 2rem 2.2rem;
-            margin-bottom: 1.4rem;
+            margin: 0 0 1.5rem;
             box-shadow: 0 18px 55px rgba(0, 0, 0, 0.2);
         }
         .hero-kicker { color: #7fc2ff; font-size: .78rem; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; }
@@ -42,6 +55,7 @@ def inject_styles():
             border-radius: 16px;
             padding: 1.05rem 1.15rem;
             min-height: 112px;
+            box-sizing: border-box;
         }
         .metric-label { color: var(--muted); font-size: .78rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
         .metric-value { color: #fff; font-size: 1.65rem; font-weight: 750; margin-top: .55rem; }
@@ -60,6 +74,13 @@ def inject_styles():
         .result-price { color: white; font-size: 2.5rem; font-weight: 800; margin: .35rem 0; }
         .result-note { color: #c3d0df; }
         div.stButton > button[kind="primary"] { background: #2389e8; border: 0; border-radius: 10px; font-weight: 700; }
+        @media (max-width: 768px) {
+            [data-testid="stMainBlockContainer"] { padding: 1.25rem 1rem 2rem; }
+            [data-testid="stSidebarContent"] { padding: 1rem .85rem 1.5rem; }
+            .hero { padding: 1.35rem; border-radius: 15px; }
+            .hero h1 { font-size: 2rem; }
+            .metric-card, .info-card { min-height: auto; }
+        }
         </style>
         """,
         unsafe_allow_html=True,
