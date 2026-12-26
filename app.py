@@ -44,6 +44,11 @@ if FAILED_MODELS:
     st.sidebar.warning(
         "Could not load: " + ", ".join(entry["name"] for entry in FAILED_MODELS)
     )
+    # Keep the deployment failure actionable instead of leaving the app with
+    # no selectable model and no indication of why it was unavailable.
+    with st.sidebar.expander("Model load details"):
+        for entry in FAILED_MODELS:
+            st.caption(f"{entry['name']}: {entry['error']}")
 
 # Dispatch to the selected page.
 if page == "Dashboard":
